@@ -36,20 +36,27 @@
 }
 .journal p { margin: 0; text-align: left; line-height: 1.9; hyphens: none; }
 .journal p + p { margin-top: 9px; }
-.journal .contacts { display: flex; gap: 12px; margin-top: 12px; font-size: 13px; }
-.contacts span { color: #a0a1a3; }
-.journal a, .journal a:hover { background: none; }
-.journal .contacts a, .journal .reading-path a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: #939598;
+.journal .contacts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 -3px -8px;
 }
+.journal .contacts a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  text-decoration: none;
+}
+.journal a, .journal a:hover { background: none; }
 .journal a:hover, .journal .topics a[aria-current] {
   color: var(--accent);
   text-decoration-color: currentColor;
 }
 .journal :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.journal .number, .journal time, .journal .description {
+.journal time, .journal .description {
   color: var(--muted);
   font-size: 13px;
 }
@@ -74,23 +81,6 @@
   font-size: 13px;
 }
 .journal .all-writing:hover { text-decoration: underline; text-underline-offset: 4px; }
-.reading-path h3 { margin-top: 14px; font-size: 14px; }
-.reading-path ol {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.reading-path li + li::before { content: "→"; color: var(--muted); margin-right: 16px; }
-.reading-path a { display: inline-block; padding: 5px 0; }
-.reading-path .number {
-  display: inline-block;
-  padding-right: 10px;
-  font-size: 12px;
-}
 .journal .topics {
   display: flex;
   flex-wrap: wrap;
@@ -103,13 +93,6 @@
 .topics a[aria-current] small { color: inherit; }
 .writing time { width: 76px; }
 .writing h3 { margin-block: 1.4rem 4px; }
-.content.index #footer {
-  position: static;
-  margin: 0;
-  border-top: 1px solid var(--rule);
-  padding-top: 20px;
-  text-align: left;
-}
 @media (max-width: 640px) {
   .journal #recent time { width: 100px; }
   .journal .topics { gap: 4px 16px; }
@@ -122,8 +105,7 @@
   .writing time { width: 55px; font-size: 12px; }
   .writing .recent-entry span { text-wrap: pretty; }
   .journal .bio p { text-wrap: pretty; }
-  .reading-path ol { display: block; }
-  .reading-path li + li::before { content: none; }
+  .journal .contacts a { width: 40px; height: 44px; }
 }
 @media (max-width: 570px) {
   .content.index { padding-block: 2rem; }

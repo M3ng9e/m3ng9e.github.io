@@ -1129,6 +1129,23 @@ html:has(#picture-viewer[open]) {
     align-self: flex-end;
   }
 }
+#footer.journal-footer {
+  position: static;
+  margin: 0;
+  border-top: 1px solid var(--rule, #dfdfdd);
+  padding-top: 20px;
+  text-align: left;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+#footer.journal-footer .footer-motto {
+  margin-left: auto;
+  font: 400 13px/20px "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  letter-spacing: 0.06em;
+  text-align: right;
+}
 .pagination {
   display: inline-block;
   margin-top: 2rem;
