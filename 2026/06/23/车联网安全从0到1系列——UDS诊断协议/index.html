@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang=en>
+
 <head>
     <!-- so meta -->
     <meta charset="utf-8">
@@ -9,7 +10,7 @@
     <meta name="description" content="认识UDSUDS（Unified Diagnostic Services，统一诊断服务）定义在 ISO 14229 标准中，是汽车诊断通信的通用语言。 简单来说，UDS就是对汽车ECU进行诊断的协议，帮助维修师傅通过CAN总线快速定位故障信息更新ECU等等，UDS本质上是一系列服务的集合。 边实践边学习环境搭建 方案一（买设备）：可以看看yichen师傅的视频，【车联网安全】CAN总线UDS诊断介">
 <meta property="og:type" content="article">
 <meta property="og:title" content="车联网安全从0到1系列——UDS诊断协议">
-<meta property="og:url" content="http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/index.html">
+<meta property="og:url" content="https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/index.html">
 <meta property="og:site_name" content="M3ng9e">
 <meta property="og:description" content="认识UDSUDS（Unified Diagnostic Services，统一诊断服务）定义在 ISO 14229 标准中，是汽车诊断通信的通用语言。 简单来说，UDS就是对汽车ECU进行诊断的协议，帮助维修师傅通过CAN总线快速定位故障信息更新ECU等等，UDS本质上是一系列服务的集合。 边实践边学习环境搭建 方案一（买设备）：可以看看yichen师傅的视频，【车联网安全】CAN总线UDS诊断介">
 <meta property="og:locale" content="en_US">
@@ -29,17 +30,17 @@
     
       
         
-          <link rel="shortcut icon" href="/images/favicon.ico">
+          <link rel="icon" type="image/png" sizes="48x48" href="/images/icon-48.png">
         
       
       
         
-          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+          <link rel="icon" type="image/png" href="/images/icon-192.png" sizes="192x192">
         
       
       
         
-          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png">
         
       
     
@@ -56,85 +57,33 @@
     
 <link rel="stylesheet" href="/css/style.css">
 
+    
+<link rel="stylesheet" href="/css/reading.css">
+
+    
+    
+      
+<link rel="stylesheet" href="/lib/compact/icons.css">
+
+    
     <!-- persian styles -->
     
     <!-- rss -->
     
     
+      <link rel="alternate" href="/rss.xml" title="M3ng9e" type="application/rss+xml" />
+    
 	<!-- mathjax -->
 	
 <meta name="generator" content="Hexo 8.1.2"></head>
 
-<body class="max-width mx-auto px3 ltr">
-    
-      <div id="header-post">
-  <a id="menu-icon" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="menu-icon-tablet" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="top-icon-tablet" href="#" aria-label="Top" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
-  <span id="menu">
-    <span id="nav">
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a></li><!--
-     -->
-      </ul>
-    </span>
-    <br/>
-    <span id="actions">
-      <ul>
-        
-        
-        <li><a class="icon" aria-label="Next post" href="/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94CAN%E6%80%BB%E7%BA%BF/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
-        
-        <li><a class="icon" aria-label="Back to top" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
-        <li><a class="icon" aria-label="Share post" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
-      </ul>
-      <span id="i-prev" class="info" style="display:none;">Previous post</span>
-      <span id="i-next" class="info" style="display:none;">Next post</span>
-      <span id="i-top" class="info" style="display:none;">Back to top</span>
-      <span id="i-share" class="info" style="display:none;">Share post</span>
-    </span>
-    <br/>
-    <div id="share" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&text=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&is_video=false&description=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=车联网安全从0到1系列——UDS诊断协议&body=Check out this article: http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&name=车联网安全从0到1系列——UDS诊断协议&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&t=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-    
-    
-      <div id="toc">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%A4%E8%AF%86UDS"><span class="toc-number">1.</span> <span class="toc-text">认识UDS</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%B9%E5%AE%9E%E8%B7%B5%E8%BE%B9%E5%AD%A6%E4%B9%A0"><span class="toc-number">2.</span> <span class="toc-text">边实践边学习</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA"><span class="toc-number">2.1.</span> <span class="toc-text">环境搭建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-number">2.2.</span> <span class="toc-text">基础知识</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E8%AF%8A%E6%96%AD%E4%BC%9A%E8%AF%9D%E6%8E%A7%E5%88%B6"><span class="toc-number">2.3.</span> <span class="toc-text">0x10 诊断会话控制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E6%96%B9%E6%B3%95"><span class="toc-number">2.3.1.</span> <span class="toc-text">测试方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x22-ReadDataByIdentifier%E8%AF%BB%E6%9C%8D%E5%8A%A1"><span class="toc-number">2.4.</span> <span class="toc-text">0x22 ReadDataByIdentifier读服务</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8-DID-%E5%88%97%E8%A1%A8"><span class="toc-number">2.4.1.</span> <span class="toc-text">常用 DID 列表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96VIN%E7%A0%81"><span class="toc-number">2.4.2.</span> <span class="toc-text">读取VIN码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x27-SecurityAccess-%E5%AE%89%E5%85%A8%E8%AE%BF%E9%97%AE"><span class="toc-number">2.5.</span> <span class="toc-text">0x27 SecurityAccess 安全访问</span></a></li></ol></li></ol>
-      </div>
-    
-  </span>
-</div>
-
-    
+<body class="max-width mx-auto px3 ltr post-page">
     <div class="content index py4 ">
         <header id="header">
   <a class="u-url u-uid" href="/">
   
     
-      <img id="logo" alt class="u-logo" src="/images/logo.png" />
+      <img id="logo" alt class="u-logo" src="/images/logo-150.webp" />
     
   
     <div id="title">
@@ -144,14 +93,12 @@
   <div id="nav">
     <ul>
       <li class="icon">
-        <a href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a>
+        <a href="#" aria-expanded="false" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a>
       </li>
       <!--
      --><li><a href="/">Home</a></li><!--
    --><!--
      --><li><a href="/archives/">Writing</a></li><!--
-   --><!--
-     --><li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li><!--
    --><!--
      --><li><a href="/about/">About</a></li><!--
    --><!--
@@ -161,11 +108,11 @@
   </div>
 </header>
 
-        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+        <article lang="zh-CN" class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
   <header>
     
     <h1 class="posttitle p-name" itemprop="name headline">
-        车联网安全从0到1系列——UDS诊断协议
+        <span>车联网安全从0到1系列</span><span>——UDS诊断协议</span>
     </h1>
 
 
@@ -177,13 +124,22 @@
       
     <div class="postdate">
       
-        <time datetime="2026-06-23T15:37:54.000Z" class="dt-published" itemprop="datePublished">2026-06-23</time>
+        
+        <span lang="zh-CN">发布于 <time datetime="2026-06-23T15:37:54.000Z" class="dt-published" itemprop="datePublished" title="2026-06-23 23:37">2026-06-23</time></span>
+        
+          
+          <span lang="zh-CN">· 更新于 <time datetime="2026-06-24T12:18:49.410Z" class="dt-updated" itemprop="dateModified" title="2026-06-24 20:18">2026-06-24</time></span>
         
       
     </div>
 
 
       
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8/">车联网安全</a>
+    </div>
+
 
       
 
@@ -206,8 +162,7 @@
 <p>我选择的是方案二</p>
 <h2 id="基础知识"><a href="#基础知识" class="headerlink" title="基础知识"></a>基础知识</h2><p>可以看这一篇文章入门：<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/37310388">https://zhuanlan.zhihu.com/p/37310388</a></p>
 <p>这张图表和ISO14299 UDS作为查阅。</p>
-<img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/85ee24114618e28921eec6a0154070d7.85ee24114618e28921eec6a0154070d7.v2-da053897466d93763b859865d28b338d_r-20260624152938444.jpg" alt="img" style="zoom:50%;" />
-
+<img src="/images/previews/8c191825a5d0a54c83b5.webp" alt="img" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/85ee24114618e28921eec6a0154070d7.85ee24114618e28921eec6a0154070d7.v2-da053897466d93763b859865d28b338d_r-20260624152938444.jpg" width="1140" height="2592" style="zoom:50%;--photo-width:1140px;--photo-ratio:0.43981481">
 <h2 id="0x10-诊断会话控制"><a href="#0x10-诊断会话控制" class="headerlink" title="0x10 诊断会话控制"></a>0x10 诊断会话控制</h2><p>切换诊断会话，不同会话开放不同功能。</p>
 <table>
 <thead>
@@ -235,8 +190,8 @@
 </tbody></table>
 <h4 id="测试方法"><a href="#测试方法" class="headerlink" title="测试方法"></a>测试方法</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"># 测试1：是否任何会话都能切换</span><br><span class="line">10 02    # 直接切到 Programming Session</span><br><span class="line"></span><br><span class="line"># 测试2：是否有前置条件</span><br><span class="line">10 03    # 先进 Extended</span><br><span class="line">10 02    # 再进 Programming</span><br><span class="line"></span><br><span class="line"># 测试3：切到 Programming 是否需要安全解锁</span><br><span class="line">10 02    # 直接切 Programming，看是否成功</span><br><span class="line"># 如果无需安全解锁 → 高危漏洞</span><br></pre></td></tr></table></figure>
 
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/9dc1bd900566ebe391fec805f24d07d9.image-20260624195021674.png" alt="image-20260624195021674"></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/f732c53db50903409338e19a81ea785e.image-20260624195312877.png" alt="image-20260624195312877"></p>
+<p><img src="/images/previews/0ce79969b82f167aa015.webp" alt="image-20260624195021674" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/9dc1bd900566ebe391fec805f24d07d9.image-20260624195021674.png" width="1628" height="566" style="--photo-width:1628px;--photo-ratio:2.87632509"></p>
+<p><img src="/images/previews/855105430bc857453b7e.webp" alt="image-20260624195312877" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/f732c53db50903409338e19a81ea785e.image-20260624195312877.png" width="1552" height="564" style="--photo-width:1552px;--photo-ratio:2.75177305"></p>
 <p>03比较宽松，一般直接就能切</p>
 <h2 id="0x22-ReadDataByIdentifier读服务"><a href="#0x22-ReadDataByIdentifier读服务" class="headerlink" title="0x22 ReadDataByIdentifier读服务"></a>0x22 ReadDataByIdentifier读服务</h2><p>读取 ECU 数据。</p>
 <h4 id="常用-DID-列表"><a href="#常用-DID-列表" class="headerlink" title="常用 DID 列表"></a>常用 DID 列表</h4><table>
@@ -288,76 +243,46 @@
 <td>自定义数据</td>
 </tr>
 </tbody></table>
-<h3 id="读取VIN码"><a href="#读取VIN码" class="headerlink" title="读取VIN码"></a>读取VIN码</h3><p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/47e2c9b1913ce314351adadc4f787c29.image-20260624200836355.png" alt="image-20260624200836355"></p>
+<h3 id="读取VIN码"><a href="#读取VIN码" class="headerlink" title="读取VIN码"></a>读取VIN码</h3><p><img src="/images/previews/50de941daf803a75c483.webp" alt="image-20260624200836355" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/47e2c9b1913ce314351adadc4f787c29.image-20260624200836355.png" width="1534" height="480" style="--photo-width:1534px;--photo-ratio:3.19583333"></p>
 <p>VIN码是17位，由于数据超出一个 CAN 帧能够携带的数据长度，需要分段发送，接收到一个分段数据的首帧。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/504f972dc9d3ffa04f7a8c9448db0e17.Picture202407171945237.jpg" alt="1720679348704"></p>
+<p><img src="/images/previews/a8b73543917253698f72.webp" alt="1720679348704" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/504f972dc9d3ffa04f7a8c9448db0e17.Picture202407171945237.jpg" width="973" height="187" style="--photo-width:973px;--photo-ratio:5.20320856"></p>
 <p>需要发送一个流控帧，请求后续的数据</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/b5869b73aeb14fb0a22363add29bf7b0.Picture202407181932537.jpg" alt="1720679085007"></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/4621293e69a06769ee151576a60572c3.image-20260624201216889.png" alt="image-20260624201216889"></p>
+<p><img src="/images/previews/80206272a21f6810cb02.webp" alt="1720679085007" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/b5869b73aeb14fb0a22363add29bf7b0.Picture202407181932537.jpg" width="973" height="187" style="--photo-width:973px;--photo-ratio:5.20320856"></p>
+<p><img src="/images/previews/cdf3c449d05b40f20f0f.webp" alt="image-20260624201216889" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/blog/202606/4621293e69a06769ee151576a60572c3.image-20260624201216889.png" width="1552" height="600" style="--photo-width:1552px;--photo-ratio:2.58666667"></p>
 <p>得到vin码为LUAU2AUB3GE383467</p>
 <h2 id="0x27-SecurityAccess-安全访问"><a href="#0x27-SecurityAccess-安全访问" class="headerlink" title="0x27 SecurityAccess 安全访问"></a>0x27 SecurityAccess 安全访问</h2>
   </div>
+  
+    
+
+  <nav class="series-links" lang="zh-CN" aria-label="系列文章">
+    <span>车联网安全从 0 到 1 · 2 / 2</span>
+    
+      <a rel="prev" href="/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94CAN%E6%80%BB%E7%BA%BF/">← 上一篇　CAN 总线</a>
+    
+    
+  </nav>
+
+
+  
 </article>
 
 
-
-        
-          <div id="footer-post-container">
-  <div id="footer-post">
-
-    <div id="nav-footer" style="display: none">
-      <ul>
-        
-          <li><a href="/">Home</a></li>
-        
-          <li><a href="/archives/">Writing</a></li>
-        
-          <li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li>
-        
-          <li><a href="/about/">About</a></li>
-        
-          <li><a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a></li>
-        
-      </ul>
-    </div>
-
-    
-    
-      <div id="toc-footer" style="display: none">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%A4%E8%AF%86UDS"><span class="toc-number">1.</span> <span class="toc-text">认识UDS</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%B9%E5%AE%9E%E8%B7%B5%E8%BE%B9%E5%AD%A6%E4%B9%A0"><span class="toc-number">2.</span> <span class="toc-text">边实践边学习</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA"><span class="toc-number">2.1.</span> <span class="toc-text">环境搭建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-number">2.2.</span> <span class="toc-text">基础知识</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E8%AF%8A%E6%96%AD%E4%BC%9A%E8%AF%9D%E6%8E%A7%E5%88%B6"><span class="toc-number">2.3.</span> <span class="toc-text">0x10 诊断会话控制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E6%96%B9%E6%B3%95"><span class="toc-number">2.3.1.</span> <span class="toc-text">测试方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x22-ReadDataByIdentifier%E8%AF%BB%E6%9C%8D%E5%8A%A1"><span class="toc-number">2.4.</span> <span class="toc-text">0x22 ReadDataByIdentifier读服务</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8-DID-%E5%88%97%E8%A1%A8"><span class="toc-number">2.4.1.</span> <span class="toc-text">常用 DID 列表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96VIN%E7%A0%81"><span class="toc-number">2.4.2.</span> <span class="toc-text">读取VIN码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x27-SecurityAccess-%E5%AE%89%E5%85%A8%E8%AE%BF%E9%97%AE"><span class="toc-number">2.5.</span> <span class="toc-text">0x27 SecurityAccess 安全访问</span></a></li></ol></li></ol>
-      </div>
-    
-
-    <div id="share-footer" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&text=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&is_video=false&description=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=车联网安全从0到1系列——UDS诊断协议&body=Check out this article: http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&name=车联网安全从0到1系列——UDS诊断协议&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&t=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-
-    <div id="actions-footer">
-        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> Menu</a>
-        
-          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> TOC</a>
-        
-        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> Share</a>
-        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> Top</a>
-    </div>
-
+<dialog id="picture-viewer" aria-label="查看文章图片">
+  <div class="picture-tools">
+    <button type="button" class="picture-prev" aria-label="上一张" title="上一张 (←)">←</button>
+    <span class="picture-count" aria-live="polite"></span>
+    <button type="button" class="picture-next" aria-label="下一张" title="下一张 (→)">→</button>
+    <button type="button" class="picture-zoom">原始尺寸</button>
+    <button type="button" class="picture-close" aria-label="关闭" title="关闭 (Esc)" autofocus>✕</button>
   </div>
-</div>
+  <span class="picture-status" role="status"></span>
+  <div class="picture-stage" tabindex="0" aria-label="图片区域">
+    <img alt="">
+  </div>
+</dialog>
+<script defer src="/js/picture-viewer.js"></script>
 
-        
         <footer id="footer">
   <div class="footer-left">
     Copyright &copy;
@@ -366,6 +291,7 @@
     2026
     M3ng9e
   </div>
+  
   <div class="footer-right">
     <nav>
       <ul>
@@ -374,8 +300,6 @@
      --><!--
        --><li><a href="/archives/">Writing</a></li><!--
      --><!--
-       --><li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li><!--
-     --><!--
        --><li><a href="/about/">About</a></li><!--
      --><!--
        --><li><a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a></li><!--
@@ -383,19 +307,81 @@
       </ul>
     </nav>
   </div>
+  
 </footer>
 
     </div>
+    
+      
+<aside class="reading-tools" lang="zh-CN" aria-label="阅读导航">
+  <div class="reading-actions">
+    <button class="narrow" type="button" aria-controls="reading-menu" aria-expanded="false">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>菜单
+    </button>
+    
+      <button class="narrow" type="button" aria-controls="toc" aria-expanded="false">
+        <i class="fa-solid fa-list" aria-hidden="true"></i>目录
+      </button>
+    
+    
+      <a class="wide" href="/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94CAN%E6%80%BB%E7%BA%BF/" title="下一篇 · 车联网安全从0到1系列——CAN总线" aria-label="下一篇 · 车联网安全从0到1系列——CAN总线">
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </a>
+    
+    <button type="button" aria-controls="reading-share" aria-expanded="false" aria-label="分享" title="分享">
+      <i class="fa-solid fa-share-alt" aria-hidden="true"></i><span class="narrow">分享</span>
+    </button>
+    <a href="#" aria-label="回到顶部" title="回到顶部"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span class="narrow">顶部</span></a>
+  </div>
+  <nav id="reading-menu" aria-label="站点菜单" hidden>
+    
+      <a href="/">Home</a>
+    
+      <a href="/archives/">Writing</a>
+    
+      <a href="/about/">About</a>
+    
+      <a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a>
+    
+    
+    <a href="/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94CAN%E6%80%BB%E7%BA%BF/">下一篇</a>
+  </nav>
+  <div id="reading-share" hidden>
+    <ul>
+  <li><a class="icon" title="Facebook" aria-label="Facebook" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Twitter" aria-label="Twitter" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&text=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="LinkedIn" aria-label="LinkedIn" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Pinterest" aria-label="Pinterest" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&is_video=false&description=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="邮件" aria-label="邮件" href="mailto:?subject=车联网安全从0到1系列——UDS诊断协议&body=Check out this article: https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Pocket" aria-label="Pocket" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Reddit" aria-label="Reddit" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="StumbleUpon" aria-label="StumbleUpon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Digg" aria-label="Digg" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&title=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Tumblr" aria-label="Tumblr" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&name=车联网安全从0到1系列——UDS诊断协议&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Hacker News" aria-label="Hacker News" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://m3ng9e.github.io/2026/06/23/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E4%BB%8E0%E5%88%B01%E7%B3%BB%E5%88%97%E2%80%94%E2%80%94UDS%E8%AF%8A%E6%96%AD%E5%8D%8F%E8%AE%AE/&t=车联网安全从0到1系列——UDS诊断协议"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+  </div>
+  
+    <nav id="toc" aria-label="本文目录">
+      <div class="toc-label">本文目录</div>
+      <div class="toc-scroll"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%A4%E8%AF%86UDS"><span class="toc-text">认识UDS</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%B9%E5%AE%9E%E8%B7%B5%E8%BE%B9%E5%AD%A6%E4%B9%A0"><span class="toc-text">边实践边学习</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA"><span class="toc-text">环境搭建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-text">基础知识</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E8%AF%8A%E6%96%AD%E4%BC%9A%E8%AF%9D%E6%8E%A7%E5%88%B6"><span class="toc-text">0x10 诊断会话控制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E6%96%B9%E6%B3%95"><span class="toc-text">测试方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x22-ReadDataByIdentifier%E8%AF%BB%E6%9C%8D%E5%8A%A1"><span class="toc-text">0x22 ReadDataByIdentifier读服务</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8-DID-%E5%88%97%E8%A1%A8"><span class="toc-text">常用 DID 列表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96VIN%E7%A0%81"><span class="toc-text">读取VIN码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x27-SecurityAccess-%E5%AE%89%E5%85%A8%E8%AE%BF%E9%97%AE"><span class="toc-text">0x27 SecurityAccess 安全访问</span></a></li></ol></li></ol></div>
+    </nav>
+  
+</aside>
+
+    
     <!-- styles -->
 
 
 
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
 
+    
+<!-- jquery -->
 
-    <!-- jquery -->
+  
+<script src="/lib/jquery/jquery.min.js"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
 
 
 
@@ -403,7 +389,9 @@
 <!-- clipboard -->
 
   
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+    
+<script src="/lib/clipboard/clipboard.min.js"></script>
+
   
   <script type="text/javascript">
   $(function() {
@@ -427,6 +415,7 @@
 
 
 <script src="/js/main.js"></script>
+
 
 <!-- search -->
 

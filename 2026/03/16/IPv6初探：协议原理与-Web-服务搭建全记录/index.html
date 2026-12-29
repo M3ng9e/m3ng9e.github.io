@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang=en>
+
 <head>
     <!-- so meta -->
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="HandheldFriendly" content="True">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-    <meta name="description" content="关于IPv6的一点小探究。">
+    <meta name="description" content="近日，我有幸接手了人生中第一个 IoT 设备安全测试项目——一款智能摄像头，这次的难点在于需要聚焦 IPv6 暴露面 下的安全评估和漏洞挖掘。 作为一个 IoT 安全新手，复杂的环境搭建以及如何触发 IPv6 下的 P2P 通信，让我花费了很多时间。但其实测试的本质逻辑未变：IPv6 只是通道。 本文作为系列首篇，将重点记录我对 IPv6 的协议原理探究与学习心得。 IPv6的学习探究IPv6 产">
 <meta property="og:type" content="article">
 <meta property="og:title" content="IPv6初探：协议原理与 Web 服务搭建全记录">
-<meta property="og:url" content="http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/index.html">
+<meta property="og:url" content="https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/index.html">
 <meta property="og:site_name" content="M3ng9e">
-<meta property="og:description" content="关于IPv6的一点小探究。">
+<meta property="og:description" content="近日，我有幸接手了人生中第一个 IoT 设备安全测试项目——一款智能摄像头，这次的难点在于需要聚焦 IPv6 暴露面 下的安全评估和漏洞挖掘。 作为一个 IoT 安全新手，复杂的环境搭建以及如何触发 IPv6 下的 P2P 通信，让我花费了很多时间。但其实测试的本质逻辑未变：IPv6 只是通道。 本文作为系列首篇，将重点记录我对 IPv6 的协议原理探究与学习心得。 IPv6的学习探究IPv6 产">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640.png">
 <meta property="og:image" content="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-133.png">
@@ -43,17 +44,17 @@
     
       
         
-          <link rel="shortcut icon" href="/images/favicon.ico">
+          <link rel="icon" type="image/png" sizes="48x48" href="/images/icon-48.png">
         
       
       
         
-          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+          <link rel="icon" type="image/png" href="/images/icon-192.png" sizes="192x192">
         
       
       
         
-          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png">
         
       
     
@@ -70,87 +71,33 @@
     
 <link rel="stylesheet" href="/css/style.css">
 
+    
+<link rel="stylesheet" href="/css/reading.css">
+
+    
+    
+      
+<link rel="stylesheet" href="/lib/compact/icons.css">
+
+    
     <!-- persian styles -->
     
     <!-- rss -->
     
     
+      <link rel="alternate" href="/rss.xml" title="M3ng9e" type="application/rss+xml" />
+    
 	<!-- mathjax -->
 	
 <meta name="generator" content="Hexo 8.1.2"></head>
 
-<body class="max-width mx-auto px3 ltr">
-    
-      <div id="header-post">
-  <a id="menu-icon" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="menu-icon-tablet" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
-  <a id="top-icon-tablet" href="#" aria-label="Top" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
-  <span id="menu">
-    <span id="nav">
-      <ul>
-        <!--
-       --><li><a href="/">Home</a></li><!--
-     --><!--
-       --><li><a href="/archives/">Writing</a></li><!--
-     --><!--
-       --><li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li><!--
-     --><!--
-       --><li><a href="/about/">About</a></li><!--
-     --><!--
-       --><li><a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a></li><!--
-     -->
-      </ul>
-    </span>
-    <br/>
-    <span id="actions">
-      <ul>
-        
-        <li><a class="icon" aria-label="Previous post" href="/2026/03/16/BLE-%E8%93%9D%E7%89%99%E5%8D%8F%E8%AE%AE%EF%BC%9A%E6%8A%93%E5%8C%85%E5%AE%9E%E6%88%98-HCI-%E7%A9%BA%E5%8F%A3/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
-        
-        
-        <li><a class="icon" aria-label="Next post" href="/2026/03/16/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80%EF%BC%9ANFC%E4%B8%AD%E7%BB%A7%E6%94%BB%E5%87%BB/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
-        
-        <li><a class="icon" aria-label="Back to top" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
-        <li><a class="icon" aria-label="Share post" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
-      </ul>
-      <span id="i-prev" class="info" style="display:none;">Previous post</span>
-      <span id="i-next" class="info" style="display:none;">Next post</span>
-      <span id="i-top" class="info" style="display:none;">Back to top</span>
-      <span id="i-share" class="info" style="display:none;">Share post</span>
-    </span>
-    <br/>
-    <div id="share" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&text=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&is_video=false&description=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=IPv6初探：协议原理与 Web 服务搭建全记录&body=Check out this article: http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&name=IPv6初探：协议原理与 Web 服务搭建全记录&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&t=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-    
-    
-      <div id="toc">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#IPv6%E7%9A%84%E5%AD%A6%E4%B9%A0%E6%8E%A2%E7%A9%B6"><span class="toc-number">1.</span> <span class="toc-text">IPv6的学习探究</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E4%BA%A7%E7%94%9F%E7%9A%84%E5%8A%A8%E6%9C%BA"><span class="toc-number">1.1.</span> <span class="toc-text">IPv6 产生的动机</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%A8%E6%9C%BA%EF%BC%9A%E5%9C%B0%E5%9D%80%E4%B8%8D%E5%A4%9F%E7%94%A8%E4%BA%86"><span class="toc-number">1.1.1.</span> <span class="toc-text">核心动机：地址不够用了</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%9B%E9%98%B6%E5%8A%A8%E6%9C%BA%EF%BC%9A%E4%B8%BA%E4%BA%86%E6%9B%B4%E5%BF%AB%E3%80%81%E6%9B%B4%E5%BC%BA%EF%BC%88%E4%BA%86%E8%A7%A3%E5%8D%B3%E5%8F%AF%EF%BC%89"><span class="toc-number">1.1.2.</span> <span class="toc-text">进阶动机：为了更快、更强（了解即可）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E6%95%B0%E6%8D%AE%E6%8A%A5%E6%A0%BC%E5%BC%8F-Datagram-Format"><span class="toc-number">1.2.</span> <span class="toc-text">IPv6 数据报格式 (Datagram Format)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E4%B9%A6%E5%86%99%E6%A0%BC%E5%BC%8F"><span class="toc-number">1.3.</span> <span class="toc-text">IPv6 地址书写格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E7%BB%93%E6%9E%84"><span class="toc-number">1.4.</span> <span class="toc-text">IPv6 地址结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E7%B1%BB%E5%9E%8B"><span class="toc-number">1.5.</span> <span class="toc-text">IPv6 地址类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E5%92%8CIPv4%E6%80%8E%E4%B9%88%E9%80%9A%E4%BF%A1%EF%BC%9F%E5%A4%A7%E5%AE%B6%E9%83%BD%E5%9C%A8%E7%94%A8IPv4%EF%BC%8C%E5%A6%82%E4%BD%95%E6%85%A2%E6%85%A2%E5%8D%87%E7%BA%A7%E4%B8%BAIPv6%EF%BC%9F"><span class="toc-number">1.6.</span> <span class="toc-text">IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84%E8%8E%B7%E5%8F%96%E6%96%B9%E5%BC%8F"><span class="toc-number">1.7.</span> <span class="toc-text">IPv6的获取方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84%E5%BA%95%E5%B1%82%E9%80%9A%E4%BF%A1-NDP"><span class="toc-number">1.8.</span> <span class="toc-text">IPv6的底层通信 (NDP)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84DNS"><span class="toc-number">1.9.</span> <span class="toc-text">IPv6的DNS</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8IPv6%E5%B0%86%E6%9C%AC%E6%9C%BA%E4%BD%9C%E4%B8%BAWeb%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%9A%84%E6%8E%A2%E7%A9%B6"><span class="toc-number">2.</span> <span class="toc-text">使用IPv6将本机作为Web服务器的探究</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%B3%E8%AF%B7IPv6%E5%9C%B0%E5%9D%80"><span class="toc-number">2.1.</span> <span class="toc-text">申请IPv6地址</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%93%E9%80%9A%E7%BD%91%E7%BB%9C"><span class="toc-number">2.2.</span> <span class="toc-text">打通网络</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95web%E6%9C%8D%E5%8A%A1%E8%BF%9E%E9%80%9A"><span class="toc-number">2.3.</span> <span class="toc-text">测试web服务连通</span></a></li></ol></li></ol>
-      </div>
-    
-  </span>
-</div>
-
-    
+<body class="max-width mx-auto px3 ltr post-page">
     <div class="content index py4 ">
         <header id="header">
   <a class="u-url u-uid" href="/">
   
     
-      <img id="logo" alt class="u-logo" src="/images/logo.png" />
+      <img id="logo" alt class="u-logo" src="/images/logo-150.webp" />
     
   
     <div id="title">
@@ -160,14 +107,12 @@
   <div id="nav">
     <ul>
       <li class="icon">
-        <a href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a>
+        <a href="#" aria-expanded="false" aria-label="Menu"><i class="fa-solid fa-bars fa-2x"></i></a>
       </li>
       <!--
      --><li><a href="/">Home</a></li><!--
    --><!--
      --><li><a href="/archives/">Writing</a></li><!--
-   --><!--
-     --><li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li><!--
    --><!--
      --><li><a href="/about/">About</a></li><!--
    --><!--
@@ -177,11 +122,11 @@
   </div>
 </header>
 
-        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+        <article lang="zh-CN" class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
   <header>
     
     <h1 class="posttitle p-name" itemprop="name headline">
-        IPv6初探：协议原理与 Web 服务搭建全记录
+        <span>IPv6初探：协议原理与 Web 服务搭建全记录</span>
     </h1>
 
 
@@ -193,13 +138,22 @@
       
     <div class="postdate">
       
-        <time datetime="2026-03-16T08:21:14.000Z" class="dt-published" itemprop="datePublished">2026-03-16</time>
+        
+        <span lang="zh-CN">发布于 <time datetime="2026-03-16T08:21:14.000Z" class="dt-published" itemprop="datePublished" title="2026-03-16 16:21">2026-03-16</time></span>
+        
+          
+          <span lang="zh-CN">· 更新于 <time datetime="2026-03-16T09:24:20.000Z" class="dt-updated" itemprop="dateModified" title="2026-03-16 17:24">当天 17:24</time></span>
         
       
     </div>
 
 
       
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/">计算机基础</a>
+    </div>
+
 
       
 
@@ -238,8 +192,8 @@
 </ul>
 <h2 id="IPv6-数据报格式-Datagram-Format"><a href="#IPv6-数据报格式-Datagram-Format" class="headerlink" title="IPv6 数据报格式 (Datagram Format)"></a><strong>IPv6 数据报格式 (Datagram Format)</strong></h2><p>基于上述的优化动机，IPv6 确定了新的格式规则：</p>
 <p><strong>固定的 40 字节头部：</strong></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640.png" alt="image-20260213181916250"></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-133.png" alt="image-20260213183522146"></p>
+<p><img src="/images/previews/79db38aed570a39146c0.webp" alt="image-20260213181916250" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640.png" width="594" height="547" style="--photo-width:594px;--photo-ratio:1.08592322"></p>
+<p><img src="/images/previews/9775aa26220671bae71c.webp" alt="image-20260213183522146" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-133.png" width="842" height="199" style="--photo-width:842px;--photo-ratio:4.23115578"></p>
 <ul>
 <li><p>ver是版本的意思，一个字节，可以看到是6。</p>
 </li>
@@ -310,21 +264,21 @@
 <li><p>IPv6 强制头部固定为 <strong>40 字节</strong>。这让硬件处理变得极其简单高效，因为机器可以预知每个字段的确切位置。</p>
 </li>
 </ul>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-134.png" alt="image-20260213181633846"></p>
+<p><img src="/images/previews/4358f250390a10c12449.webp" alt="image-20260213181633846" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-134.png" width="1080" height="89" style="--photo-width:1080px;--photo-ratio:12.13483146"></p>
 <ul>
 <li><p><strong>传输过程中不允许分片：</strong></p>
 <ul>
 <li><p>中间路径上的路由器（Routers）绝对不会去处理分片工作，而是通过路由器生成一个 <strong>ICMPv6 (Type 2, Packet Too Big)</strong> 消息，发回给<strong>数据的发送者（源端）</strong>，以此保证数据高速通过。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-135.png" alt="image-20260213185020448"></p>
+<p><img src="/images/previews/55344c13de7447654b54.webp" alt="image-20260213185020448" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-135.png" width="720" height="409" style="--photo-width:720px;--photo-ratio:1.76039120"></p>
 </li>
 </ul>
 </li>
 </ul>
-<h2 id="IPv6-地址书写格式"><a href="#IPv6-地址书写格式" class="headerlink" title="IPv6 地址书写格式"></a><strong>IPv6 地址书写格式</strong></h2><p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-136.png" alt="image-20260213174329437"></p>
+<h2 id="IPv6-地址书写格式"><a href="#IPv6-地址书写格式" class="headerlink" title="IPv6 地址书写格式"></a><strong>IPv6 地址书写格式</strong></h2><p><img src="/images/previews/442393826f42edf277b6.webp" alt="image-20260213174329437" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-136.png" width="709" height="20" style="--photo-width:709px;--photo-ratio:35.45000000"></p>
 <p>128位的IPv6地址被分为8组，每组的16位用4个十六进制字符（0～9，A～F）来表示，组和组之间用冒号（:）隔开。</p>
 <p>每组中的前导“0”都可以省略，2001:db8:130F:0000:0000:09C0:876A:130B–&gt;2001:db8:130F:0:0:9C0:876A:130B</p>
 <p>连续两个或多个均为0的组，可以用双冒号“::”来代替，2001:db8:130F:0:0:9C0:876A:130B–&gt;2001:db8:130F::9C0:876A:130B</p>
-<h2 id="IPv6-地址结构"><a href="#IPv6-地址结构" class="headerlink" title="IPv6 地址结构"></a><strong>IPv6 地址结构</strong></h2><p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-137.png" alt="image-20260213190808597"></p>
+<h2 id="IPv6-地址结构"><a href="#IPv6-地址结构" class="headerlink" title="IPv6 地址结构"></a><strong>IPv6 地址结构</strong></h2><p><img src="/images/previews/69cf03d13c1ccb235d4e.webp" alt="image-20260213190808597" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-137.png" width="470" height="283" style="--photo-width:470px;--photo-ratio:1.66077739"></p>
 <p>一般来说IPv6 分为<code>网络前缀 (Network Prefix)+接口标识 (Interface ID)</code>，都是64bit。</p>
 <p>Network Prefix又可以划分为</p>
 <ul>
@@ -371,7 +325,7 @@
 </tr>
 </tbody></table>
 <h2 id="IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？"><a href="#IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？" class="headerlink" title="IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？"></a><strong>IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？</strong></h2><p>这些问题我推荐看B站中科大郑烇老师讲的，5分钟，用一个例子讲的特别明白，太妙了。</p>
-<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from=333.788.videopod.episodes&vd_source=ade4be45ef14d1451786aaf8cff87aa6&p=32%EF%BC%881h42min%E5%BC%80%E5%A7%8B%E8%AE%B2IPv6%EF%BC%89">https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from=333.788.videopod.episodes&amp;vd_source=ade4be45ef14d1451786aaf8cff87aa6&amp;p=32（1h42min开始讲IPv6）</a></p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from=333.788.videopod.episodes&vd_source=ade4be45ef14d1451786aaf8cff87aa6&p=32%EF%BC%881h42min%E5%BC%80%E5%A7%8B%E8%AE%B2IPv6%EF%BC%89">https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from&#x3D;333.788.videopod.episodes&amp;vd_source&#x3D;ade4be45ef14d1451786aaf8cff87aa6&amp;p&#x3D;32（1h42min开始讲IPv6）</a></p>
 <p><strong>简单点说，IPv6目前是少数，所以如果通信转发的时候，会将IPv6封装在IPv4里传输，当IPv6多起来，以后IPv4借助IPv4的封装传输，直到最后都升级成了IPv6。这个叫平滑升级。</strong></p>
 <h2 id="IPv6的获取方式"><a href="#IPv6的获取方式" class="headerlink" title="IPv6的获取方式"></a><strong>IPv6的获取方式</strong></h2><ol>
 <li><p>SLAAC (Stateless Address Autoconfiguration)</p>
@@ -386,7 +340,7 @@
 </li>
 <li><p>DHCPv6 (Stateful)</p>
 <p>和DHCPv4一样，电脑必须找 DHCPv6 服务器申请，服务器记录在案，分配一个固定的 IP 给你。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-138.png" alt="image-20260213204710157"></p>
+<p><img src="/images/previews/72072cf6931b40ed0b86.webp" alt="image-20260213204710157" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-138.png" width="667" height="395" style="--photo-width:667px;--photo-ratio:1.68860759"></p>
 </li>
 <li><p>Stateless DHCPv6 —— 混合模式</p>
 <p>这是目前最主流的家用模式。</p>
@@ -442,10 +396,10 @@
 <p>在 IPv6 里，查 IP 地址的记录叫 <strong>AAAA 记录</strong>（因为 128 位是 32 位的 4 倍，所以叫 4 个 A）。</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nslookup -qt=AAAA www.google.com</span><br></pre></td></tr></table></figure>
 
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-139.png" alt="image-20260213193254741"></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-140.png" alt="image-20260213193157988"></p>
+<p><img src="/images/previews/44863ed733d50060f699.webp" alt="image-20260213193254741" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-139.png" width="559" height="151" style="--photo-width:559px;--photo-ratio:3.70198675"></p>
+<p><img src="/images/previews/abf9e10feb3c049933d4.webp" alt="image-20260213193157988" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-140.png" width="560" height="191" style="--photo-width:560px;--photo-ratio:2.93193717"></p>
 <h1 id="使用IPv6将本机作为Web服务器的探究"><a href="#使用IPv6将本机作为Web服务器的探究" class="headerlink" title="使用IPv6将本机作为Web服务器的探究"></a><strong>使用IPv6将本机作为Web服务器的探究</strong></h1><h2 id="申请IPv6地址"><a href="#申请IPv6地址" class="headerlink" title="申请IPv6地址"></a><strong>申请IPv6地址</strong></h2><p>首先我连接了一个可以分配ipv6的光猫（路由器手机热点都可以，主要能获取IPv6地址），于是我就具有了ipv6地址。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-141.png" alt="image-20260129142128086"></p>
+<p><img src="/images/previews/802c383901a3e286a0df.webp" alt="image-20260129142128086" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-141.png" width="948" height="563" style="--photo-width:948px;--photo-ratio:1.68383659"></p>
 <h2 id="打通网络"><a href="#打通网络" class="headerlink" title="打通网络"></a><strong>打通网络</strong></h2><p>这个时候我的设备1还没有暴露在公网，是因为具有防火墙的限制。</p>
 <p>现在尝试关闭防火墙让其暴露在公网（最好是在防火墙里设置只允许某些服务通过，我这里是做实验图简单）。</p>
 <ol>
@@ -454,95 +408,49 @@
 <li>并且我使用phpstudy搭建了一个web服务</li>
 </ol>
 <p>然后我使用了另外一个设备2（使用手机sim卡数据流量开热点，这样就可以具有不同网络下的ipv6地址了）进行尝试ping，nmap扫描，以及访问web服务，可以看到ping，端口扫描都是可以看得到的，但是web服务访问不到。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-142.png" alt="image-20260129144326982"></p>
+<p><img src="/images/previews/60c0637b5984fbd8d970.webp" alt="image-20260129144326982" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-142.png" width="1080" height="321" style="--photo-width:1080px;--photo-ratio:3.36448598"></p>
 <p>nmap需要加<code>-6</code></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-143.png" alt="image-20260129144331504"></p>
+<p><img src="/images/previews/709b0eb81b0cfc0cfde3.webp" alt="image-20260129144331504" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-143.png" width="894" height="315" style="--photo-width:894px;--photo-ratio:2.83809524"></p>
 <p>可以看到我的电脑开放了很多端口，所以如果每个iot设备直接放在外网，风险还是挺大的。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-144.png" alt="image-20260129144337476"></p>
+<p><img src="/images/previews/90075b5ee8d92c5f6b96.webp" alt="image-20260129144337476" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-144.png" width="963" height="639" style="--photo-width:963px;--photo-ratio:1.50704225"></p>
 <h2 id="测试web服务连通"><a href="#测试web服务连通" class="headerlink" title="测试web服务连通"></a><strong>测试web服务连通</strong></h2><p>设备1通过phpstudy开启了web服务，我自己通过ipv6地址访问是可以访问到的。http:&#x2F;&#x2F;[2408:8256:5087:4e40:adfe:c1c:be20:37d0]&#x2F;</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-145.png" alt="image-20260129144704469"><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-146.png" alt="image-20260129154518493"></p>
+<p><img src="/images/previews/2edb6a210c5604d17a5c.webp" alt="image-20260129144704469" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-145.png" width="1080" height="764" style="--photo-width:1080px;--photo-ratio:1.41361257"><img src="/images/previews/471ebe10c67af007b9e6.webp" alt="image-20260129154518493" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038579-146.png" width="779" height="238" style="--photo-width:779px;--photo-ratio:3.27310924"></p>
 <p>但是我尝试用设备2（不同网络的主机）访问，却访问不了。</p>
 <p>避坑：问了一下AI，说是运营商给禁掉了，尝试给apache增加监听端口9001，修改中间件的配置文件，增加监听 <code>Listen 9001</code></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-147.png" alt="image-20260129152558471"></p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-148.png" alt="image-20260129153119117"></p>
+<p><img src="/images/previews/6a411810a136fb554e5a.webp" alt="image-20260129152558471" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-147.png" width="1080" height="590" style="--photo-width:1080px;--photo-ratio:1.83050847"></p>
+<p><img src="/images/previews/e7b5db8234ad26fe70be.webp" alt="image-20260129153119117" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-148.png" width="856" height="190" style="--photo-width:856px;--photo-ratio:4.50526316"></p>
 <p>再次用设备2（也可以是手机，主要具有ipv6地址）尝试访问，发现可以访问了。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-149.png" alt="image-20260129154759239"></p>
+<p><img src="/images/previews/d1ccaee33278643d20a0.webp" alt="image-20260129154759239" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-149.png" width="831" height="111" style="--photo-width:831px;--photo-ratio:7.48648649"></p>
 <p>让我朋友去访问一下，也是可以的。</p>
-<p><img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-150.png" alt="image-20260129155425367"></p>
+<p><img src="/images/previews/e3d794cbb41b7e32adb1.webp" alt="image-20260129155425367" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-150.png" width="1080" height="387" style="--photo-width:1080px;--photo-ratio:2.79069767"></p>
 <p>PS：手机APN接入点名称可以设置只支持ipv6通信，新建一个APN，参数和你的默认的APN配置一致，APN让其只支持ipv6就可以了。如下图。</p>
 <p>但是具体手机sim卡运营商设置不一样，我的手机是只有IPv6地址，而同事的设置IPv6后还是具有IPv4地址的，可以访问一些网站进行查看，比如<a target="_blank" rel="noopener" href="https://ipw.cn/%E3%80%82">https://ipw.cn/。</a></p>
-<img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-151.png" alt="image-20260213192614437" style="zoom: 25%;" />
-
-<img src="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/image-20260213210942719.png" alt="image-20260213210942719" style="zoom:25%;" />
-
-
-
+<img src="/images/previews/0dc53f3dd07b6e58f991.webp" alt="image-20260213192614437" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/640-1770988038580-151.png" width="1080" height="2428" style="zoom:25%;--photo-width:1080px;--photo-ratio:0.44481054">
+<img src="/images/previews/6cacc25cb3559bc4724d.webp" alt="image-20260213210942719" loading="lazy" decoding="async" data-original="https://pub-4780fb9811854aaf95e3afc47620b25b.r2.dev/PicGo/image-20260213210942719.png" width="1272" height="2860" style="zoom:25%;--photo-width:1272px;--photo-ratio:0.44475524">
 <p>参考资料：</p>
 <p><a target="_blank" rel="noopener" href="https://info.support.huawei.com/info-finder/encyclopedia/zh/IPv6.html">https://info.support.huawei.com/info-finder/encyclopedia/zh/IPv6.html</a></p>
-<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from=333.788.videopod.episodes&vd_source=ade4be45ef14d1451786aaf8cff87aa6&p=32">https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from=333.788.videopod.episodes&amp;vd_source=ade4be45ef14d1451786aaf8cff87aa6&amp;p=32</a></p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from=333.788.videopod.episodes&vd_source=ade4be45ef14d1451786aaf8cff87aa6&p=32">https://www.bilibili.com/video/BV1JV411t7ow?spm_id_from&#x3D;333.788.videopod.episodes&amp;vd_source&#x3D;ade4be45ef14d1451786aaf8cff87aa6&amp;p&#x3D;32</a></p>
 
   </div>
+  
 </article>
 
 
-
-        
-          <div id="footer-post-container">
-  <div id="footer-post">
-
-    <div id="nav-footer" style="display: none">
-      <ul>
-        
-          <li><a href="/">Home</a></li>
-        
-          <li><a href="/archives/">Writing</a></li>
-        
-          <li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li>
-        
-          <li><a href="/about/">About</a></li>
-        
-          <li><a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a></li>
-        
-      </ul>
-    </div>
-
-    
-    
-      <div id="toc-footer" style="display: none">
-        <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#IPv6%E7%9A%84%E5%AD%A6%E4%B9%A0%E6%8E%A2%E7%A9%B6"><span class="toc-number">1.</span> <span class="toc-text">IPv6的学习探究</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E4%BA%A7%E7%94%9F%E7%9A%84%E5%8A%A8%E6%9C%BA"><span class="toc-number">1.1.</span> <span class="toc-text">IPv6 产生的动机</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%A8%E6%9C%BA%EF%BC%9A%E5%9C%B0%E5%9D%80%E4%B8%8D%E5%A4%9F%E7%94%A8%E4%BA%86"><span class="toc-number">1.1.1.</span> <span class="toc-text">核心动机：地址不够用了</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%9B%E9%98%B6%E5%8A%A8%E6%9C%BA%EF%BC%9A%E4%B8%BA%E4%BA%86%E6%9B%B4%E5%BF%AB%E3%80%81%E6%9B%B4%E5%BC%BA%EF%BC%88%E4%BA%86%E8%A7%A3%E5%8D%B3%E5%8F%AF%EF%BC%89"><span class="toc-number">1.1.2.</span> <span class="toc-text">进阶动机：为了更快、更强（了解即可）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E6%95%B0%E6%8D%AE%E6%8A%A5%E6%A0%BC%E5%BC%8F-Datagram-Format"><span class="toc-number">1.2.</span> <span class="toc-text">IPv6 数据报格式 (Datagram Format)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E4%B9%A6%E5%86%99%E6%A0%BC%E5%BC%8F"><span class="toc-number">1.3.</span> <span class="toc-text">IPv6 地址书写格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E7%BB%93%E6%9E%84"><span class="toc-number">1.4.</span> <span class="toc-text">IPv6 地址结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E7%B1%BB%E5%9E%8B"><span class="toc-number">1.5.</span> <span class="toc-text">IPv6 地址类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E5%92%8CIPv4%E6%80%8E%E4%B9%88%E9%80%9A%E4%BF%A1%EF%BC%9F%E5%A4%A7%E5%AE%B6%E9%83%BD%E5%9C%A8%E7%94%A8IPv4%EF%BC%8C%E5%A6%82%E4%BD%95%E6%85%A2%E6%85%A2%E5%8D%87%E7%BA%A7%E4%B8%BAIPv6%EF%BC%9F"><span class="toc-number">1.6.</span> <span class="toc-text">IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84%E8%8E%B7%E5%8F%96%E6%96%B9%E5%BC%8F"><span class="toc-number">1.7.</span> <span class="toc-text">IPv6的获取方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84%E5%BA%95%E5%B1%82%E9%80%9A%E4%BF%A1-NDP"><span class="toc-number">1.8.</span> <span class="toc-text">IPv6的底层通信 (NDP)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84DNS"><span class="toc-number">1.9.</span> <span class="toc-text">IPv6的DNS</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8IPv6%E5%B0%86%E6%9C%AC%E6%9C%BA%E4%BD%9C%E4%B8%BAWeb%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%9A%84%E6%8E%A2%E7%A9%B6"><span class="toc-number">2.</span> <span class="toc-text">使用IPv6将本机作为Web服务器的探究</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%B3%E8%AF%B7IPv6%E5%9C%B0%E5%9D%80"><span class="toc-number">2.1.</span> <span class="toc-text">申请IPv6地址</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%93%E9%80%9A%E7%BD%91%E7%BB%9C"><span class="toc-number">2.2.</span> <span class="toc-text">打通网络</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95web%E6%9C%8D%E5%8A%A1%E8%BF%9E%E9%80%9A"><span class="toc-number">2.3.</span> <span class="toc-text">测试web服务连通</span></a></li></ol></li></ol>
-      </div>
-    
-
-    <div id="share-footer" style="display: none">
-      <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&text=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&is_video=false&description=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=IPv6初探：协议原理与 Web 服务搭建全记录&body=Check out this article: http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&name=IPv6初探：协议原理与 Web 服务搭建全记录&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&t=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
-</ul>
-
-    </div>
-
-    <div id="actions-footer">
-        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> Menu</a>
-        
-          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> TOC</a>
-        
-        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> Share</a>
-        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> Top</a>
-    </div>
-
+<dialog id="picture-viewer" aria-label="查看文章图片">
+  <div class="picture-tools">
+    <button type="button" class="picture-prev" aria-label="上一张" title="上一张 (←)">←</button>
+    <span class="picture-count" aria-live="polite"></span>
+    <button type="button" class="picture-next" aria-label="下一张" title="下一张 (→)">→</button>
+    <button type="button" class="picture-zoom">原始尺寸</button>
+    <button type="button" class="picture-close" aria-label="关闭" title="关闭 (Esc)" autofocus>✕</button>
   </div>
-</div>
+  <span class="picture-status" role="status"></span>
+  <div class="picture-stage" tabindex="0" aria-label="图片区域">
+    <img alt="">
+  </div>
+</dialog>
+<script defer src="/js/picture-viewer.js"></script>
 
-        
         <footer id="footer">
   <div class="footer-left">
     Copyright &copy;
@@ -551,6 +459,7 @@
     2026
     M3ng9e
   </div>
+  
   <div class="footer-right">
     <nav>
       <ul>
@@ -559,8 +468,6 @@
      --><!--
        --><li><a href="/archives/">Writing</a></li><!--
      --><!--
-       --><li><a target="_blank" rel="noopener" href="https://www.yuque.com/m3ng9e">wiki</a></li><!--
-     --><!--
        --><li><a href="/about/">About</a></li><!--
      --><!--
        --><li><a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a></li><!--
@@ -568,19 +475,85 @@
       </ul>
     </nav>
   </div>
+  
 </footer>
 
     </div>
+    
+      
+<aside class="reading-tools" lang="zh-CN" aria-label="阅读导航">
+  <div class="reading-actions">
+    <button class="narrow" type="button" aria-controls="reading-menu" aria-expanded="false">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>菜单
+    </button>
+    
+      <button class="narrow" type="button" aria-controls="toc" aria-expanded="false">
+        <i class="fa-solid fa-list" aria-hidden="true"></i>目录
+      </button>
+    
+    
+      <a class="wide" href="/2026/03/16/BLE-%E8%93%9D%E7%89%99%E5%8D%8F%E8%AE%AE%EF%BC%9A%E6%8A%93%E5%8C%85%E5%AE%9E%E6%88%98-HCI-%E7%A9%BA%E5%8F%A3/" title="上一篇 · BLE 蓝牙协议：抓包实战 (HCI + 空口)" aria-label="上一篇 · BLE 蓝牙协议：抓包实战 (HCI + 空口)">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </a>
+    
+      <a class="wide" href="/2026/03/16/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80%EF%BC%9ANFC%E4%B8%AD%E7%BB%A7%E6%94%BB%E5%87%BB/" title="下一篇 · 车联网安全基础：NFC中继攻击" aria-label="下一篇 · 车联网安全基础：NFC中继攻击">
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </a>
+    
+    <button type="button" aria-controls="reading-share" aria-expanded="false" aria-label="分享" title="分享">
+      <i class="fa-solid fa-share-alt" aria-hidden="true"></i><span class="narrow">分享</span>
+    </button>
+    <a href="#" aria-label="回到顶部" title="回到顶部"><i class="fa-solid fa-chevron-up" aria-hidden="true"></i><span class="narrow">顶部</span></a>
+  </div>
+  <nav id="reading-menu" aria-label="站点菜单" hidden>
+    
+      <a href="/">Home</a>
+    
+      <a href="/archives/">Writing</a>
+    
+      <a href="/about/">About</a>
+    
+      <a href="/%E5%B0%BC%E4%BC%AF%E9%BE%99%E6%A0%B9%E8%AE%A1%E5%88%92/">尼伯龙根计划</a>
+    
+    <a href="/2026/03/16/BLE-%E8%93%9D%E7%89%99%E5%8D%8F%E8%AE%AE%EF%BC%9A%E6%8A%93%E5%8C%85%E5%AE%9E%E6%88%98-HCI-%E7%A9%BA%E5%8F%A3/">上一篇</a>
+    <a href="/2026/03/16/%E8%BD%A6%E8%81%94%E7%BD%91%E5%AE%89%E5%85%A8%E5%9F%BA%E7%A1%80%EF%BC%9ANFC%E4%B8%AD%E7%BB%A7%E6%94%BB%E5%87%BB/">下一篇</a>
+  </nav>
+  <div id="reading-share" hidden>
+    <ul>
+  <li><a class="icon" title="Facebook" aria-label="Facebook" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Twitter" aria-label="Twitter" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&text=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="LinkedIn" aria-label="LinkedIn" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Pinterest" aria-label="Pinterest" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&is_video=false&description=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="邮件" aria-label="邮件" href="mailto:?subject=IPv6初探：协议原理与 Web 服务搭建全记录&body=Check out this article: https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Pocket" aria-label="Pocket" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Reddit" aria-label="Reddit" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="StumbleUpon" aria-label="StumbleUpon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Digg" aria-label="Digg" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&title=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Tumblr" aria-label="Tumblr" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&name=IPv6初探：协议原理与 Web 服务搭建全记录&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" title="Hacker News" aria-label="Hacker News" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://m3ng9e.github.io/2026/03/16/IPv6%E5%88%9D%E6%8E%A2%EF%BC%9A%E5%8D%8F%E8%AE%AE%E5%8E%9F%E7%90%86%E4%B8%8E-Web-%E6%9C%8D%E5%8A%A1%E6%90%AD%E5%BB%BA%E5%85%A8%E8%AE%B0%E5%BD%95/&t=IPv6初探：协议原理与 Web 服务搭建全记录"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+  </div>
+  
+    <nav id="toc" aria-label="本文目录">
+      <div class="toc-label">本文目录</div>
+      <div class="toc-scroll"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#IPv6%E7%9A%84%E5%AD%A6%E4%B9%A0%E6%8E%A2%E7%A9%B6"><span class="toc-text">IPv6的学习探究</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E4%BA%A7%E7%94%9F%E7%9A%84%E5%8A%A8%E6%9C%BA"><span class="toc-text">IPv6 产生的动机</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%A8%E6%9C%BA%EF%BC%9A%E5%9C%B0%E5%9D%80%E4%B8%8D%E5%A4%9F%E7%94%A8%E4%BA%86"><span class="toc-text">核心动机：地址不够用了</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%9B%E9%98%B6%E5%8A%A8%E6%9C%BA%EF%BC%9A%E4%B8%BA%E4%BA%86%E6%9B%B4%E5%BF%AB%E3%80%81%E6%9B%B4%E5%BC%BA%EF%BC%88%E4%BA%86%E8%A7%A3%E5%8D%B3%E5%8F%AF%EF%BC%89"><span class="toc-text">进阶动机：为了更快、更强（了解即可）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E6%95%B0%E6%8D%AE%E6%8A%A5%E6%A0%BC%E5%BC%8F-Datagram-Format"><span class="toc-text">IPv6 数据报格式 (Datagram Format)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E4%B9%A6%E5%86%99%E6%A0%BC%E5%BC%8F"><span class="toc-text">IPv6 地址书写格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E7%BB%93%E6%9E%84"><span class="toc-text">IPv6 地址结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6-%E5%9C%B0%E5%9D%80%E7%B1%BB%E5%9E%8B"><span class="toc-text">IPv6 地址类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E5%92%8CIPv4%E6%80%8E%E4%B9%88%E9%80%9A%E4%BF%A1%EF%BC%9F%E5%A4%A7%E5%AE%B6%E9%83%BD%E5%9C%A8%E7%94%A8IPv4%EF%BC%8C%E5%A6%82%E4%BD%95%E6%85%A2%E6%85%A2%E5%8D%87%E7%BA%A7%E4%B8%BAIPv6%EF%BC%9F"><span class="toc-text">IPv6和IPv4怎么通信？大家都在用IPv4，如何慢慢升级为IPv6？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84%E8%8E%B7%E5%8F%96%E6%96%B9%E5%BC%8F"><span class="toc-text">IPv6的获取方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84%E5%BA%95%E5%B1%82%E9%80%9A%E4%BF%A1-NDP"><span class="toc-text">IPv6的底层通信 (NDP)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IPv6%E7%9A%84DNS"><span class="toc-text">IPv6的DNS</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8IPv6%E5%B0%86%E6%9C%AC%E6%9C%BA%E4%BD%9C%E4%B8%BAWeb%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%9A%84%E6%8E%A2%E7%A9%B6"><span class="toc-text">使用IPv6将本机作为Web服务器的探究</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%B3%E8%AF%B7IPv6%E5%9C%B0%E5%9D%80"><span class="toc-text">申请IPv6地址</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%93%E9%80%9A%E7%BD%91%E7%BB%9C"><span class="toc-text">打通网络</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95web%E6%9C%8D%E5%8A%A1%E8%BF%9E%E9%80%9A"><span class="toc-text">测试web服务连通</span></a></li></ol></li></ol></div>
+    </nav>
+  
+</aside>
+
+    
     <!-- styles -->
 
 
 
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
 
+    
+<!-- jquery -->
 
-    <!-- jquery -->
+  
+<script src="/lib/jquery/jquery.min.js"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
 
 
 
@@ -588,7 +561,9 @@
 <!-- clipboard -->
 
   
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+    
+<script src="/lib/clipboard/clipboard.min.js"></script>
+
   
   <script type="text/javascript">
   $(function() {
@@ -612,6 +587,7 @@
 
 
 <script src="/js/main.js"></script>
+
 
 <!-- search -->
 

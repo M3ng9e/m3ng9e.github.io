@@ -15,99 +15,128 @@ $(document).ready(function() {
   /**
    * Shows the responsive navigation menu on mobile.
    */
-  $("#header > #nav > ul > .icon").click(function() {
-    $("#header > #nav > ul").toggleClass("responsive");
+  $("#header > #nav > ul > .icon a").click(function(event) {
+    event.preventDefault();
+    const menu = $("#header > #nav > ul").toggleClass("responsive");
+    this.setAttribute("aria-expanded", menu.hasClass("responsive"));
   });
+});
 
+// The same outline stays beside the article on wide screens and opens from the toolbar on small ones.
+(function () {
+  const tools = document.querySelector('.reading-tools');
+  if (!tools) return;
 
-  /**
-   * Controls the different versions of  the menu in blog post articles 
-   * for Desktop, tablet and mobile.
-   */
-  if ($(".post").length) {
-    var menu = $("#menu");
-    var nav = $("#menu > #nav");
-    var menuIcon = $("#menu-icon, #menu-icon-tablet");
+  const desktop = matchMedia('(min-width: 66rem)');
+  const toc = tools.querySelector('#toc');
+  const scroller = tools.querySelector('.toc-scroll');
+  let opened;
+  let current;
 
-    /**
-     * Display the menu on hi-res laptops and desktops.
-     */
-    if ($(document).width() >= 1440) {
-      menu.show();
-      menuIcon.addClass("active");
-    }
-
-    /**
-     * Display the menu if the menu icon is clicked.
-     */
-    menuIcon.click(function() {
-      if (menu.is(":hidden")) {
-        menu.show();
-        menuIcon.addClass("active");
-      } else {
-        menu.hide();
-        menuIcon.removeClass("active");
-      }
-      return false;
-    });
-
-    /**
-     * Add a scroll listener to the menu to hide/show the navigation links.
-     */
-    if (menu.length) {
-      $(window).on("scroll", function() {
-        var topDistance = menu.offset().top;
-
-        // hide only the navigation links on desktop
-        if (!nav.is(":visible") && topDistance < 50) {
-          nav.show();
-        } else if (nav.is(":visible") && topDistance > 100) {
-          nav.hide();
-        }
-
-        // on tablet, hide the navigation icon as well and show a "scroll to top
-        // icon" instead
-        if ( ! $( "#menu-icon" ).is(":visible") && topDistance < 50 ) {
-          $("#menu-icon-tablet").show();
-          $("#top-icon-tablet").hide();
-        } else if (! $( "#menu-icon" ).is(":visible") && topDistance > 100) {
-          $("#menu-icon-tablet").hide();
-          $("#top-icon-tablet").show();
-        }
-      });
-    }
-
-    /**
-     * Show mobile navigation menu after scrolling upwards,
-     * hide it again after scrolling downwards.
-     */
-    if ($( "#footer-post").length) {
-      var lastScrollTop = 0;
-      $(window).on("scroll", function() {
-        var topDistance = $(window).scrollTop();
-
-        if (topDistance > lastScrollTop){
-          // downscroll -> show menu
-          $("#footer-post").hide();
-        } else {
-          // upscroll -> hide menu
-          $("#footer-post").show();
-        }
-        lastScrollTop = topDistance;
-
-        // close all submenu"s on scroll
-        $("#nav-footer").hide();
-        $("#toc-footer").hide();
-        $("#share-footer").hide();
-
-        // show a "navigation" icon when close to the top of the page, 
-        // otherwise show a "scroll to the top" icon
-        if (topDistance < 50) {
-          $("#actions-footer > #top").hide();
-        } else if (topDistance > 100) {
-          $("#actions-footer > #top").show();
-        }
-      });
+  function revealCurrent() {
+    if (!current || !scroller.clientHeight) return;
+    const nav = scroller.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    if (item.top < nav.top || item.bottom > nav.bottom) {
+      scroller.scrollTop += item.top - nav.top - nav.height / 3;
     }
   }
-});
+
+  function showPanel(button) {
+    if (opened) {
+      const pane = document.getElementById(opened.getAttribute('aria-controls'));
+      if (pane === toc) pane.classList.remove('is-open');
+      else pane.hidden = true;
+      opened.setAttribute('aria-expanded', 'false');
+    }
+    opened = button;
+    if (!button) return;
+    const pane = document.getElementById(button.getAttribute('aria-controls'));
+    button.setAttribute('aria-expanded', 'true');
+    if (pane === toc) {
+      toc.classList.add('is-open');
+      revealCurrent();
+    } else {
+      pane.hidden = false;
+    }
+  }
+
+  tools.querySelectorAll('.reading-actions button').forEach(button => {
+    button.addEventListener('click', () => showPanel(opened === button ? null : button));
+  });
+  document.addEventListener('click', event => {
+    if (opened && (!tools.contains(event.target) || event.target.closest('a'))) showPanel(null);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && opened) {
+      opened.focus({ preventScroll: true });
+      showPanel(null);
+    }
+  });
+  desktop.addEventListener('change', () => showPanel(null));
+  if (!toc) return;
+
+  // H1 and H2 are always visible. Deeper branches follow the active section.
+  const branches = new Map();
+  toc.querySelectorAll('.toc-child').forEach((list, index) => {
+    if (list.firstElementChild.matches('.toc-level-1, .toc-level-2')) return;
+    const link = list.previousElementSibling;
+    const toggle = document.createElement('button');
+    toggle.className = 'toc-toggle';
+    toggle.type = 'button';
+    list.id = 'toc-branch-' + index;
+    toggle.setAttribute('aria-controls', list.id);
+    toggle.setAttribute('aria-label', link.textContent.trim() + ' 子目录');
+    link.after(toggle);
+    const expand = value => {
+      list.hidden = !value;
+      toggle.setAttribute('aria-expanded', String(value));
+    };
+    expand(false);
+    toggle.addEventListener('click', () => expand(list.hidden));
+    branches.set(list, expand);
+  });
+
+  const sections = Array.from(toc.querySelectorAll('a[href^="#"]'), link => ({
+    link, heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))
+  })).filter(entry => entry.heading);
+  if (!sections.length) return;
+
+  function update() {
+    const bottom = window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    let active = sections[0];
+    if (bottom) {
+      // A short last section cannot always reach the top edge.
+      active = sections.find(s => s.link.hash === location.hash && s.heading.getBoundingClientRect().top >= 0)
+        || sections[sections.length - 1];
+    } else {
+      // Allow for the 28px anchor offset without skipping adjacent headings.
+      for (const section of sections) {
+        if (section.heading.getBoundingClientRect().top > 48) break;
+        active = section;
+      }
+    }
+    if (current === active.link) return;
+    if (current) current.removeAttribute('aria-current');
+    current = active.link;
+    current.setAttribute('aria-current', 'location');
+    branches.forEach((expand, list) => {
+      if (!list.parentElement.contains(document.activeElement)) expand(list.parentElement.contains(current));
+    });
+    revealCurrent();
+  }
+  let pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      update();
+    });
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('hashchange', schedule);
+  window.addEventListener('load', schedule);
+  update();
+})();
